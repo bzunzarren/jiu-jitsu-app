@@ -131,8 +131,8 @@ function lista(){
         c("Objetivo",a.objetivo)+c("Foco",a.foco)+c("Última graduação",dia(a.ultimaGraduacao))+
         c("Metas por semana","Jiu-jitsu "+(a.metaJJ||0)+" · Força "+(a.metaForca||0)+" · Cardio "+(a.metaCardio||0))+
         c("Treinos","Total "+(a.treinosTotal||0)+" · esta semana "+(a.treinosSemana||0))+c("Último treino",dia(a.ultimoTreino))+
-        c("Dores (últimos 14 dias)",a.dores14d||"Nenhuma")+
-      '</div><div class="acts">'+(z?'<a class="btn sm" target="_blank" rel="noopener" href="'+z+'">Chamar no WhatsApp</a>':'')+'<button class="btn alt sm" data-del="'+e(a.id)+'" data-nome="'+e(a.nome)+'">Remover</button></div></div></div>'
+        c("Dores (últimos 14 dias)",a.dores14d||"Nenhuma")+c("Acesso",a.temPin?"WhatsApp + PIN (entra em qualquer celular)":"Só no celular do cadastro (ainda sem PIN)")+
+      '</div><div class="acts">'+(z?'<a class="btn sm" target="_blank" rel="noopener" href="'+z+'">Chamar no WhatsApp</a>':'')+(a.temPin?'<button class="btn alt sm" data-pin="'+e(a.id)+'" data-nome="'+e(a.nome)+'">Criar PIN novo</button>':'')+'<button class="btn alt sm" data-del="'+e(a.id)+'" data-nome="'+e(a.nome)+'">Remover</button></div></div></div>'
   }).join("");
 }
 function c(t,v){return"<div><span>"+t+"</span>"+(v===""||v==null?"—":e(v))+"</div>"}
@@ -151,9 +151,11 @@ $("sair").onclick=function(){try{localStorage.removeItem(KS)}catch(x){}AL=[];$("
 $("csv").onclick=csv;
 ["q","ff","ord"].forEach(function(i){$(i).addEventListener("input",lista)});
 function tog(h){var a=h.parentNode,o=a.classList.toggle("open");h.setAttribute("aria-expanded",o)}
-$("lista").addEventListener("click",function(ev){var d=ev.target.closest("[data-del]");if(d){remover(d.dataset.del,d.dataset.nome);return}var h=ev.target.closest(".hd");if(h)tog(h)});
+$("lista").addEventListener("click",function(ev){var d=ev.target.closest("[data-del]");if(d){remover(d.dataset.del,d.dataset.nome);return}var pb=ev.target.closest("[data-pin]");if(pb){novoPin(pb.dataset.pin,pb.dataset.nome);return}var h=ev.target.closest(".hd");if(h)tog(h)});
 function remover(id,nome){if(!confirm("Remover "+nome+" do painel? Os dados no celular do aluno continuam, e ele volta a aparecer se usar o app de novo."))return;var k;try{k=localStorage.getItem(KS)}catch(x){}
   fetch(API+"?id="+encodeURIComponent(id),{method:"DELETE",headers:{"x-painel-senha":k||""}}).then(function(r){if(!r.ok)throw 0;AL=AL.filter(function(a){return a.id!==id});kpis();lista()}).catch(function(){$("pmsg").textContent="Não consegui remover. Tente de novo."})}
+function novoPin(id,nome){var p=prompt("PIN novo para "+nome+" (4 a 6 números). Depois mande esse PIN pra ele no WhatsApp.");if(p==null)return;p=p.trim();if(!/^\d{4,6}$/.test(p)){$("pmsg").textContent="O PIN precisa ter de 4 a 6 números.";return}var k;try{k=localStorage.getItem(KS)}catch(x){}
+  fetch(API,{method:"POST",headers:{"Content-Type":"application/json","x-painel-senha":k||""},body:JSON.stringify({acao:"resetpin",id:id,pin:p})}).then(function(r){if(!r.ok)throw 0;$("pmsg").textContent="PIN novo de "+nome+" salvo: "+p+". Ele entra com o WhatsApp e esse PIN."}).catch(function(){$("pmsg").textContent="Não consegui trocar o PIN. Tente de novo."})}
 $("lista").addEventListener("keydown",function(ev){var h=ev.target.closest(".hd");if(h&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();tog(h)}});
 (function(){var k;try{k=localStorage.getItem(KS)}catch(x){}if(k)carregar(k)})();
 </script></body></html>
